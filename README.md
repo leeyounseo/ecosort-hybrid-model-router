@@ -1,13 +1,24 @@
-# ecosort-hybrid-model-router
-Tabular ML-based dynamic router for on-device and cloud LLM
-프로젝트 개요: 졸업 캡스톤 '배출의 민족' 온디바이스 AI 구현 이후 발견한 추론 비용-품질 최적화 문제를 해결하기 위한 경량 정형 데이터 라우터 모델
+# 온디바이스-클라우드 하이브리드 AI 모델 동적 라우터
 
-폴더 구조 설명 (data/routing_tabular.csv, notebooks/main_colab.ipynb)
+졸업 캡스톤 프로젝트 '배출의 민족'에 온디바이스 소형 모델(Gemma 4)을 탑재한 이후 발생하는 추론 비용과 응답 품질 간의 트레이드오프를 해결하기 위해, 정형 데이터(Tabular Data) 기반의 경량 동적 라우터 모델을 설계하고 검증한 프로젝트입니다.
 
-Colab 실행 방법:
+## 1. 저장소 구조
 
-notebooks/main_colab.ipynb 파일을 Google Colab에서 엽니다.
+- data/routing_tabular.csv : 원본 LLM 라우팅 벤치마크(ray-project/llm-applications)의 질문 텍스트에서 13개 정형 수치 피처를 추출해 구축한 데이터셋 (2,375행 x 15열, 0.1875MB)
+- notebooks/ML_21011924.ipynb : 데이터 탐색(EDA), 파생변수 효과 검증(Ablation), 7개 모델 성능·속도·용량 벤치마크, 비용-성공률 파레토 분석, 오류 분석 및 결측치(NaN) 주입 강건성 검증 전체 코드
 
-상단 메뉴에서 런타임 -> 모두 실행(Run all)을 클릭합니다.
+## 2. Google Colab 실행 방법
 
-첫 번째 셀에서 자동으로 현재 저장소를 복제(git clone)하고 ./data/routing_tabular.csv를 불러와 패키지 설치, 학습, 평가, 시각화까지 별도 설정 없이 일괄 실행됩니다.
+별도의 데이터 다운로드나 경로 설정 없이 아래 순서대로 실행하면 전체 실험과 시각화가 자동으로 재현됩니다.
+
+1. Google Colab(https://colab.research.google.com)에 접속합니다.
+2. 상단 메뉴에서 파일 -> 노트 열기 -> GitHub 탭을 선택합니다.
+3. 검색란에 leeyounseo/ecosort-hybrid-model-router 를 입력한 뒤 notebooks/ML_21011924.ipynb 파일을 엽니다.
+4. 노트북이 열리면 상단 메뉴에서 런타임 -> 모두 실행(Run all)을 클릭합니다.
+5. 첫 번째 셀에서 현재 GitHub 저장소를 자동으로 클론(git clone)하고 ./data/routing_tabular.csv 파일을 불러와 필수 패키지(catboost) 설치부터 모델 학습, 평가, 그래프 출력까지 일괄 실행됩니다.
+
+## 3. 주요 실험 결과 요약
+
+- 파생변수 효과(5-Fold CV): 기본 길이 피처(3개) 대비 구조·기호·추론 키워드 파생변수(13개) 적용 시 ROC-AUC가 HistGradientBoosting 0.6043 -> 0.6630, LightGBM 0.6053 -> 0.6635로 향상되었습니다.
+- 최종 모델 선정: 7개 모델 비교 결과 CatBoost가 Test PR-AUC 0.9709, Test F1 0.9539, 단건 추론 지연시간 0.553ms, 모델 용량 278.7KB로 성능과 모바일 서빙 효율성 모두 1위를 기록했습니다.
+- 운영 효율 및 안정성: 임계값 0.564 기준 클라우드 API 호출 비용 9.06% 절감 및 시스템 응답 성공률 94.60%를 달성했으며, 입력 피처 20% 누락(NaN) 장애 상황에서도 별도 대치 전처리 없이 Test PR-AUC 0.9639를 유지했습니다.
