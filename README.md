@@ -11,7 +11,7 @@
 
 별도의 데이터 다운로드나 경로 설정 없이 아래 순서대로 실행하면 전체 실험과 시각화가 자동으로 재현됩니다.
 
-1. Google Colab(https://colab.research.google.com)에 접속합니다.
+1. Google Colab (https://colab.research.google.com) 에 접속합니다.
 2. 상단 메뉴에서 파일 -> 노트 열기 -> GitHub 탭을 선택합니다.
 3. 검색란에 leeyounseo/ecosort-hybrid-model-router 를 입력한 뒤 notebooks/ML_21011924.ipynb 파일을 엽니다.
 4. 노트북이 열리면 상단 메뉴에서 런타임 -> 모두 실행(Run all)을 클릭합니다.
